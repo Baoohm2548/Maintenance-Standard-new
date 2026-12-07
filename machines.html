@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Select Machine - MT Standard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Sarabun", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: #f3f5f8;
+      padding: 24px 20px;
+      color: #111827;
+    }
+
+    .machine-card {
+      width: 100%;
+      max-width: 440px;
+      background-color: #ffffff;
+      border-radius: 22px;
+      padding: 28px 28px 26px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+    }
+
+    .machine-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .machine-tab {
+      height: 38px;
+      border-radius: 10px;
+      border: 1.5px solid #e5e7eb;
+      background-color: #f9fafb;
+      color: #374151;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .machine-tab:hover {
+      border-color: #93c5fd;
+      background-color: #eff6ff;
+    }
+
+    .machine-tab.active {
+      border-color: #1649d8;
+      background-color: #1649d8;
+      color: #ffffff;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .accent-bar {
+      width: 4px;
+      height: 18px;
+      border-radius: 999px;
+      background-color: #1649d8;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #111827;
+      text-transform: uppercase;
+    }
+
+    /* ปรับให้รูปเนียนไปกับการ์ดสีขาว ไม่มีขอบตัดแปะ */
+    .machine-visual {
+      width: 100%;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      padding: 6px;
+      background-color: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .machine-visual img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      mix-blend-mode: multiply;
+    }
+
+    .machine-info {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .machine-model {
+      font-size: 20px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+
+    .machine-sub {
+      font-size: 13px;
+      font-weight: 500;
+      color: #6b7280;
+    }
+
+    .unit-selector {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(85px, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .unit-selector:empty {
+      display: none;
+      margin-bottom: 0;
+    }
+
+    .unit-btn {
+      height: 38px;
+      border-radius: 10px;
+      border: 1.5px solid #e5e7eb;
+      background-color: #f9fafb;
+      color: #374151;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .unit-btn:hover {
+      border-color: #93c5fd;
+      background-color: #eff6ff;
+    }
+
+    .unit-btn.active {
+      border-color: #1649d8;
+      background-color: #eff6ff;
+      color: #1649d8;
+    }
+
+    .btn-checklist {
+      width: 100%;
+      height: 46px;
+      background-color: #1649d8;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .btn-checklist:hover {
+      background-color: #133ec0;
+    }
+
+    .btn-checklist:active {
+      transform: scale(0.99);
+    }
+
+    .page-footer {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .btn-back-shift {
+      background: none;
+      border: none;
+      color: #1649d8;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 6px;
+      text-decoration: none;
+    }
+
+    .btn-back-shift:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="machine-card">
+    <div class="machine-tabs" id="machineTabs"></div>
+
+    <div class="card-top">
+      <span class="accent-bar"></span>
+      <span id="cardTitle" class="card-title">TOP SEAL</span>
+    </div>
+
+    <div class="machine-visual">
+      <img id="machineImg" src="images/Topseal/top seal.png" alt="Machine Cover" />
+    </div>
+
+    <div class="machine-info">
+      <div id="machineModel" class="machine-model">ULMA TSA 875</div>
+      <div id="machineUnitLabel" class="machine-sub">Top Seal No.1</div>
+    </div>
+
+    <div class="unit-selector" id="unitSelector"></div>
+
+    <button type="button" class="btn-checklist" onclick="openChecklist()">
+      คลิกเพื่อเปิดเช็คลิสต์ (Open Checklist)
+    </button>
+  </div>
+
+  <div class="page-footer">
+    <div id="sessionSummary"></div>
+    <button type="button" class="btn-back-shift" onclick="goBackShift()">
+      ← เปลี่ยนกะการทำงาน
+    </button>
+  </div>
+
+  <script>
+    const userRaw = localStorage.getItem("mt_user");
+    const shiftRaw = localStorage.getItem("mt_shift");
+
+    if (!userRaw) {
+      window.location.href = "index.html";
+    } else if (!shiftRaw) {
+      window.location.href = "shift.html";
+    }
+
+    const user = userRaw ? JSON.parse(userRaw) : null;
+    const shift = shiftRaw ? JSON.parse(shiftRaw) : null;
+    const summaryEl = document.getElementById("sessionSummary");
+
+    if (user && shift) {
+      summaryEl.textContent = "ผู้ใช้งาน: " + user.email + " • กะ: " + shift.label;
+    }
+
+    // เพิ่มเครื่องจักรใหม่ได้ตรงนี้เลยครับ
+    const MACHINE_GROUPS = [
+      {
+        key: "TOP_SEAL",
+        tabLabel: "Top Seal",
+        category: "TOP SEAL",
+        model: "ULMA TSA 875",
+        prefix: "Top Seal",
+        idPrefix: "TOP_SEAL",
+        checklistPage: "checklist.html",
+        imgCandidates: [
+          "images/Topseal/top seal.png",
+          "images/Topseal/top seal.PNG",
+          "images/Topseal/top seal.jpg",
+          "images/Topseal/top seal.jpeg"
+        ],
+        units: [1, 2]
+      },
+      {
+        key: "COOKER_RICE_FILLING",
+        tabLabel: "Cooker Rice Filling",
+        category: "COOKER RICE FILLING",
+        model: "Cooker Rice Filling",
+        prefix: "Cooker Rice Filling",
+        idPrefix: "COOKER_RICE_FILLING",
+        checklistPage: "checklist-cooker.html",
+        imgCandidates: [
+          "images/Cooker Rice Filling/cover.png",
+          "images/Cooker Rice Filling/cover.PNG",
+          "images/Cooker Rice Filling/cover.jpg",
+          "images/Cooker Rice Filling/cover.JPG",
+          "images/Cooker Rice Filling/cover.jpeg",
+          "images/Cooker Rice Filling/Cooker Rice Filling.png",
+          "images/Cooker Rice Filling/Cooker Rice Filling.PNG",
+          "images/Cooker Rice Filling/Cooker Rice Filling.jpg",
+          "images/Cooker Rice Filling/Cooker Rice Filling.JPG",
+          "images/Cooker Rice Filling/Cooker Rice Filling.jpeg"
+        ],
+        units: [1, 2, 3]
+      },
+      {
+        key: "FOOD_SLICER",
+        tabLabel: "Food slicer",
+        category: "FOOD SLICER",
+        model: "Food slicer",
+        prefix: "Food slicer",
+        idPrefix: "FOOD_SLICER",
+        checklistPage: "checklist-food-slicer.html",
+        imgCandidates: [
+          "images/ Food slicer/ Food slicer.png",
+          "images/ Food slicer/Food slicer.png",
+          "images/Food slicer/Food slicer.png",
+          "images/ Food slicer/ Food slicer.PNG",
+          "images/ Food slicer/ Food slicer.jpg",
+          "images/ Food slicer/ Food slicer.jpeg"
+        ],
+        units: [1]
+      }
+    ];
+
+    let selectedGroupKey = MACHINE_GROUPS[0].key;
+    let selectedUnitNo = MACHINE_GROUPS[0].units[0];
+
+    function getCurrentGroup() {
+      return MACHINE_GROUPS.find((g) => g.key === selectedGroupKey) || MACHINE_GROUPS[0];
+    }
+
+    function loadGroupImage(group) {
+      const imgEl = document.getElementById("machineImg");
+      const list = group.imgCandidates || [];
+      let idx = 0;
+
+      imgEl.style.display = "block";
+      imgEl.alt = group.category + " " + group.model;
+
+      function tryNext() {
+        if (idx >= list.length) {
+          imgEl.style.display = "none";
+          return;
+        }
+        imgEl.src = encodeURI(list[idx++]);
+      }
+
+      imgEl.onerror = tryNext;
+      tryNext();
+    }
+
+    function selectGroup(groupKey) {
+      const group = MACHINE_GROUPS.find((g) => g.key === groupKey);
+      if (!group) return;
+      selectedGroupKey = group.key;
+      selectedUnitNo = group.units[0];
+      renderMachineSelector();
+    }
+
+    function selectUnit(no) {
+      selectedUnitNo = no;
+      renderMachineSelector();
+    }
+
+    function renderMachineSelector() {
+      const group = getCurrentGroup();
+      if (!group.units.includes(selectedUnitNo)) {
+        selectedUnitNo = group.units[0];
+      }
+
+      document.getElementById("machineTabs").innerHTML = MACHINE_GROUPS.map((g) => {
+        const activeCls = g.key === group.key ? "machine-tab active" : "machine-tab";
+        return (
+          '<button type="button" class="' +
+          activeCls +
+          '" onclick="selectGroup(\'' +
+          g.key +
+          '\')">' +
+          g.tabLabel +
+          "</button>"
+        );
+      }).join("");
+
+      document.getElementById("cardTitle").textContent = group.category;
+      document.getElementById("machineModel").textContent = group.model;
+      document.getElementById("machineUnitLabel").textContent =
+        group.units.length > 1 ? group.prefix + " No." + selectedUnitNo : group.prefix;
+
+      const unitSelectorEl = document.getElementById("unitSelector");
+      if (group.units.length > 1) {
+        unitSelectorEl.innerHTML = group.units
+          .map((no) => {
+            const activeCls = no === selectedUnitNo ? "unit-btn active" : "unit-btn";
+            return (
+              '<button type="button" class="' +
+              activeCls +
+              '" data-no="' +
+              no +
+              '" onclick="selectUnit(' +
+              no +
+              ')">No.' +
+              no +
+              "</button>"
+            );
+          })
+          .join("");
+      } else {
+        unitSelectorEl.innerHTML = "";
+      }
+
+      loadGroupImage(group);
+    }
+
+    function openChecklist() {
+      const group = getCurrentGroup();
+      const unitText = group.units.length > 1 ? group.prefix + " No." + selectedUnitNo : group.prefix;
+      const paddedNo = String(selectedUnitNo).padStart(2, "0");
+
+      localStorage.setItem(
+        "mt_machine",
+        JSON.stringify({
+          id: group.idPrefix + "_" + paddedNo,
+          groupKey: group.key,
+          unitNo: selectedUnitNo,
+          category: group.category,
+          model: group.model,
+          unit: unitText,
+          imgFolder: "images/" + group.prefix + "/",
+          selectedAt: new Date().toISOString()
+        })
+      );
+
+      window.location.href = group.checklistPage || "checklist.html";
+    }
+
+    function goBackShift() {
+      window.location.href = "shift.html";
+    }
+
+    renderMachineSelector();
+  </script>
+</body>
+</html>

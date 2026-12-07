@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checklist - Food slicer - MT Standard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Sarabun", sans-serif; }
+    body { background: #f3f5f8; color: #111827; padding-bottom: 76px; font-size: 13px; }
+    .top { position: sticky; top: 0; z-index: 9; background: #fff; border-bottom: 1px solid #e5e7eb; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 12px; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; }
+    .tab { border: 1px solid #d1d5db; background: #fff; padding: 6px 12px; border-radius: 99px; cursor: pointer; font-weight: 600; white-space: nowrap; }
+    .tab.active { background: #1649d8; color: #fff; border-color: #1649d8; }
+    .tab.done { border-color: #86efac; background: #f0fdf4; color: #15803d; }
+    .tab.locked { opacity: .5; }
+    .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.04); }
+    .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .img-top { margin-bottom: 12px; text-align: center; background: #ffffff; border-radius: 12px; padding: 14px 12px; box-shadow: 0 2px 8px rgba(0,0,0,.04); }
+    .img-top img { max-width: 100%; max-height: 260px; width: auto; height: auto; border-radius: 0; border: none; box-shadow: none; background: transparent; mix-blend-mode: multiply; object-fit: contain; cursor: pointer; }
+    .img-cap { font-size: 12px; color: #6b7280; margin-top: 8px; }
+    .tbl-box { overflow-x: auto; border: 1px solid #e5e7eb; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; text-align: left; }
+    th { background: #f8fafc; font-weight: 700; white-space: nowrap; }
+    .c { text-align: center; }
+    .ok-row { background: #f0fdf4; }
+    .ng-row { background: #fef2f2; }
+    button { cursor: pointer; font-weight: 600; border-radius: 7px; border: 1px solid #cbd5e1; background: #fff; padding: 5px 10px; }
+    .b-ok.on { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .b-ng.on { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .b-pri { background: #1649d8; color: #fff; border-color: #1649d8; padding: 9px 16px; }
+    .b-pdf { background: #f0fdfa; color: #0f766e; border-color: #0f766e; padding: 9px 14px; }
+    .note { width: 100%; min-width: 150px; padding: 5px 8px; border: 1px solid #fca5a5; border-radius: 6px; }
+    .note:disabled { background: #f8fafc; border-color: #e5e7eb; }
+    .foot { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e5e7eb; padding: 10px 14px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; z-index: 9; }
+    #printArea { display: none; }
+    @media print {
+      @page { size: A4 landscape; margin: 8mm; }
+      body { background: #fff; padding: 0; }
+      .top, .wrap, .foot { display: none !important; }
+      #printArea { display: block !important; font-size: 11px; }
+      #printArea table { min-width: 0; margin-bottom: 10px; }
+      #printArea th, #printArea td { border: 1px solid #333; padding: 4px 6px; }
+      #printArea th { background: #e5e7eb; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <button onclick="location.href='machines.html'">← เลือกเครื่อง</button>
+    <div style="text-align:right">
+      <div id="mTitle" style="font-weight:700">Food slicer</div>
+      <div id="sMeta" style="font-size:12px;color:#6b7280"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div id="tabs" class="tabs"></div>
+    <div class="card">
+      <div class="head" style="margin:0">
+        <div>
+          <h2 id="secTitle" style="font-size:18px">1. ชุดควบคุม</h2>
+          <div style="font-size:12px;color:#6b7280">เช็คลิสต์ Food slicer</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <label style="display:inline-flex;align-items:center;gap:6px;font-weight:700;color:#1649d8;cursor:pointer">
+            <input type="checkbox" id="allSecBox" onchange="setSectionAll(this.checked)" />
+            <span>ปกติทุกอย่าง (หมวดนี้)</span>
+          </label>
+          <span id="prog" style="background:#f1f5f9;padding:5px 10px;border-radius:99px;font-weight:600"></span>
+        </div>
+      </div>
+    </div>
+
+    <div id="tables"></div>
+  </div>
+
+  <div class="foot">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button onclick="clearAns()">ล้างค่า</button>
+      <button onclick="setAllItemsNormal()">✓ ปกติทุกข้อที่เปิด</button>
+      <button class="b-pdf" onclick="printPdf()">📄 เซฟ/พิมพ์ PDF</button>
+    </div>
+    <button id="subBtn" class="b-pri" onclick="sendReport()">บันทึก & แจ้งเตือน Discord</button>
+  </div>
+
+  <div id="printArea"></div>
+
+  <script>
+    const WEBHOOK_URL = "https://discord.com/api/webhooks/1524799566044725460/Q-cknhYZw8PdfIRPNRmPa_3LjPifKPlbsh65FSz9WRYCo6EPvDfEQV-ueZu070LeoJ3M";
+    const IMG_DIR = "images/Food slicer/";
+    const IMG_EXTS = [".png", ".PNG", ".jpg", ".JPG", ".jpeg", ".JPEG"];
+
+    const user = JSON.parse(localStorage.getItem("mt_user") || "{}");
+    const shift = JSON.parse(localStorage.getItem("mt_shift") || "{}");
+    const machine = JSON.parse(localStorage.getItem("mt_machine") || "{}");
+    if (!user.email) location.href = "index.html";
+    else if (!shift.label && !shift.code) location.href = "shift.html";
+    else if (!machine.unit) location.href = "machines.html";
+
+    const unit = machine.unit || "Food slicer";
+    const model = machine.model || "Food slicer";
+    const sh = shift.label || shift.code || "-";
+    const who = user.email || "-";
+    document.getElementById("mTitle").textContent = unit + (model && model !== unit ? " (" + model + ")" : "");
+    document.getElementById("sMeta").textContent = "กะ: " + sh + " • ผู้ตรวจ: " + who;
+
+    const SECTIONS = [
+      { id: 1, name: "1. ชุดควบคุม", ready: true },
+      { id: 2, name: "2. ใบมีด", ready: true },
+      { id: 3, name: "3. ส่วนประกอบสายพาน", ready: true },
+      { id: 4, name: "4. เซฟตี้", ready: true }
+    ];
+
+    const ITEMS = [
+      // 1. ชุดควบคุม
+      { id: "1.1c", sec: 1, type: "ทำความสะอาด", no: "1.1", pt: "ปุ่มหยุดฉุกเฉิน", cr: "ต้องไม่สกปรก", md: "เช็ดด้วยผ้าชุบน้ำและแอลกอฮอล์", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "1.2c", sec: 1, type: "ทำความสะอาด", no: "1.2", pt: "ปุ่มกด/จอแสดงสถานะ", cr: "ต้องไม่สกปรก", md: "เช็ดด้วยผ้าชุบน้ำและแอลกอฮอล์", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "1.3c", sec: 1, type: "ทำความสะอาด", no: "1.3", pt: "โครงสร้างตู้ควบคุม", cr: "ต้องไม่สกปรก", md: "เช็ดด้วยผ้าชุบน้ำและแอลกอฮอล์", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "1.1t1", sec: 1, type: "ตรวจสอบ", no: "1.1", pt: "ปุ่มหยุดฉุกเฉิน", cr: "กดปุ่มแล้วเครื่องหยุดทันที", md: "ดูด้วยตา สัมผัส", mc: "เดิน (R)", cyc: "วัน", ng: "หยุดเครื่อง (แจ้งช่าง)" },
+      { id: "1.1t2", sec: 1, type: "ตรวจสอบ", no: "1.1", pt: "ปุ่มหยุดฉุกเฉิน", cr: "ปุ่มหยุดฉุกเฉิน ไม่แตกหัก", md: "ดูด้วยตา", mc: "หยุด (S)", cyc: "วัน", ng: "เปลี่ยน" },
+      { id: "1.2t1", sec: 1, type: "ตรวจสอบ", no: "1.2", pt: "ปุ่มกด/จอแสดงสถานะ", cr: "ปุ่ม Start , Stop , ปุ่มปรับค่าต่างๆ,จอLED ใช้งานได้", md: "ดูด้วยตา สัมผัส", mc: "เดิน (R)", cyc: "วัน", ng: "หยุดเครื่อง (แจ้งช่าง)" },
+      { id: "1.2t2", sec: 1, type: "ตรวจสอบ", no: "1.2", pt: "ปุ่มกด/จอแสดงสถานะ", cr: "ปุ่มหยุดฉุกเฉิน ไม่แตกหัก", md: "ดูด้วยตา", mc: "หยุด (S)", cyc: "วัน", ng: "เปลี่ยน" },
+      { id: "1.3t1", sec: 1, type: "ตรวจสอบ", no: "1.3", pt: "โครงสร้างตู้ควบคุม", cr: "ฝาครอบปิดสนิท", md: "ดูด้วยตา", mc: "หยุด (S)", cyc: "วัน", ng: "ปรับแต่ง" },
+      { id: "1.3t2", sec: 1, type: "ตรวจสอบ", no: "1.3", pt: "โครงสร้างตู้ควบคุม", cr: "ไม่ชำรุด", md: "ดูด้วยตา", mc: "หยุด (S)", cyc: "วัน", ng: "ปรับแต่ง" },
+
+      // 2. ใบมีด
+      { id: "2.1c", sec: 2, type: "ทำความสะอาด", no: "2.1", pt: "blade room cover", cr: "ต้องไม่สกปรก", md: "ใช้น้ำ,น้ำยาทำความสะอาด", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "2.2c", sec: 2, type: "ทำความสะอาด", no: "2.2", pt: "blade", cr: "ต้องไม่สกปรก", md: "ใช้น้ำ,น้ำยาทำความสะอาด", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "2.3c", sec: 2, type: "ทำความสะอาด", no: "2.3", pt: "blade pedestal", cr: "ต้องไม่สกปรก", md: "ใช้น้ำ,น้ำยาทำความสะอาด", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "2.4c", sec: 2, type: "ทำความสะอาด", no: "2.4", pt: "inlet clasp", cr: "ต้องไม่สกปรก", md: "ใช้น้ำ,น้ำยาทำความสะอาด", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "2.5c", sec: 2, type: "ทำความสะอาด", no: "2.5", pt: "outlet clasp", cr: "ต้องไม่สกปรก", md: "ใช้น้ำ,น้ำยาทำความสะอาด", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "2.1t1", sec: 2, type: "ตรวจสอบ", no: "2.1", pt: "blade room cover", cr: "ฝาปิดเปิดได้ปกติตัวล็อคไม่ชำรุดไม่แตกร้าว", md: "ดูด้วยตา สัมผัส", mc: "หยุด (S)", cyc: "วัน", ng: "หยุดเครื่อง(ตามช่าง)" },
+      { id: "2.2t1", sec: 2, type: "ตรวจสอบ", no: "2.2", pt: "blade", cr: "ไม่แตกร้าว คมไม่บิ่น น็อตล็อคแน่น ไม่หลุดหาย", md: "ดูด้วยตา สัมผัส", mc: "หยุด (S)", cyc: "วัน", ng: "หยุดเครื่อง(ตามช่าง)" },
+      { id: "2.2t2", sec: 2, type: "ตรวจสอบ", no: "2.2", pt: "blade", cr: "ไม่เบียดใบมีดฝาปิดไม่มีเสียงผิดปกติ", md: "ดูด้วยตา สัมผัส", mc: "เดิน (R)", cyc: "วัน", ng: "หยุดเครื่อง(ตามช่าง)" },
+      { id: "2.3t1", sec: 2, type: "ตรวจสอบ", no: "2.3", pt: "blade pedestal", cr: "ไม่มีเสียงผิดปกติ", md: "ฟังเสียง", mc: "เดิน (R)", cyc: "วัน", ng: "หยุดเครื่อง(ตามช่าง)" },
+      { id: "2.4t1", sec: 2, type: "ตรวจสอบ", no: "2.4", pt: "inlet clasp", cr: "ไม่บิ่นไม่แตกร้าว", md: "ดูด้วยตา สัมผัส", mc: "หยุด (S)", cyc: "วัน", ng: "หยุดเครื่อง(ตามช่าง)" },
+      { id: "2.5t1", sec: 2, type: "ตรวจสอบ", no: "2.5", pt: "outlet clasp", cr: "ไม่บิ่นไม่แตกร้าว", md: "ดูด้วยตา สัมผัส", mc: "หยุด (S)", cyc: "วัน", ng: "หยุดเครื่อง(ตามช่าง)" },
+
+      // 3. ส่วนประกอบสายพาน
+      { id: "3.1c", sec: 3, type: "ทำความสะอาด", no: "3.1", pt: "inlet converyer belt", cr: "ไม่สกปรก", md: "ล้างทำความสะอาด", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "3.2c", sec: 3, type: "ทำความสะอาด", no: "3.2", pt: "outlet converyer belt", cr: "ไม่สกปรก", md: "ล้างทำความสะอาด", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "3.3c", sec: 3, type: "ทำความสะอาด", no: "3.3", pt: "upperlet converyer belt", cr: "ไม่สกปรก", md: "ล้างทำความสะอาด", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "3.4c", sec: 3, type: "ทำความสะอาด", no: "3.4", pt: "upperlet converyer", cr: "ไม่สกปรก", md: "ล้างทำความสะอาด", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "3.5c", sec: 3, type: "ทำความสะอาด", no: "3.5", pt: "upperlet slide plate", cr: "ไม่สกปรก", md: "ล้างทำความสะอาด", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "3.6c", sec: 3, type: "ทำความสะอาด", no: "3.6", pt: "upperlet converyer pressuer", cr: "ไม่สกปรก", md: "ล้างทำความสะอาด", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "3.7c", sec: 3, type: "ทำความสะอาด", no: "3.7", pt: "upperlet converyer handle", cr: "ไม่สกปรก", md: "ล้างทำความสะอาด", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "3.8c", sec: 3, type: "ทำความสะอาด", no: "3.8", pt: "inlet safety cover", cr: "ไม่สกปรก", md: "ล้างทำความสะอาด", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "3.9c", sec: 3, type: "ทำความสะอาด", no: "3.9", pt: "inlet converyer", cr: "ไม่สกปรก", md: "ล้างทำความสะอาด", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "3.10c", sec: 3, type: "ทำความสะอาด", no: "3.10", pt: "inlet side-panel", cr: "ไม่สกปรก", md: "ล้างทำความสะอาด", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "3.11c", sec: 3, type: "ทำความสะอาด", no: "3.11", pt: "outlet safety cover", cr: "ไม่สกปรก", md: "ล้างทำความสะอาด", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "3.12c", sec: 3, type: "ทำความสะอาด", no: "3.12", pt: "outlet converyer", cr: "ไม่สกปรก", md: "ล้างทำความสะอาด", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "3.13c", sec: 3, type: "ทำความสะอาด", no: "3.13", pt: "outlet side-panel", cr: "ไม่สกปรก", md: "ล้างทำความสะอาด", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "3.14c", sec: 3, type: "ทำความสะอาด", no: "3.14", pt: "inlet arm (ทำความสะอาด/หล่อลื่น)", cr: "ไม่สกปรก / ไม่กระตุก", md: "ล้างทำความสะอาดเช็ดให้แห้ง / จารบี", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ/หล่อลื่น" },
+      { id: "3.15c", sec: 3, type: "ทำความสะอาด", no: "3.15", pt: "outlet arm (ทำความสะอาด/หล่อลื่น)", cr: "ไม่สกปรก / ไม่กระตุก", md: "ล้างทำความสะอาดเช็ดให้แห้ง / จารบี", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ/หล่อลื่น" },
+      { id: "3.1t1", sec: 3, type: "ตรวจสอบ", no: "3.1", pt: "inlet converyer belt", cr: "ไม่ฉีดขาด", md: "ดูด้วยตา", mc: "หยุด (S)", cyc: "วัน", ng: "หยุดเครื่อง(ตามช่าง)" },
+      { id: "3.2t1", sec: 3, type: "ตรวจสอบ", no: "3.2", pt: "outlet converyer belt", cr: "ไม่ฉีดขาด", md: "ดูด้วยตา", mc: "หยุด (S)", cyc: "วัน", ng: "หยุดเครื่อง(ตามช่าง)" },
+      { id: "3.3t1", sec: 3, type: "ตรวจสอบ", no: "3.3", pt: "upperlet converyer belt", cr: "ไม่ฉีดขาด", md: "ดูด้วยตา", mc: "หยุด (S)", cyc: "วัน", ng: "หยุดเครื่อง(ตามช่าง)" },
+      { id: "3.4t1", sec: 3, type: "ตรวจสอบ", no: "3.4", pt: "upperlet converyer", cr: "roller โครงสร้างไม่แตกร้าวไม่ชำรุด", md: "ดูด้วยตา", mc: "หยุด (S)", cyc: "วัน", ng: "หยุดเครื่อง(ตามช่าง)" },
+      { id: "3.5t1", sec: 3, type: "ตรวจสอบ", no: "3.5", pt: "upperlet slide plate", cr: "ไม่แตกร้าวไม่ชำรุด", md: "ดูด้วยตา", mc: "หยุด (S)", cyc: "วัน", ng: "หยุดเครื่อง(ตามช่าง)" },
+      { id: "3.6t1", sec: 3, type: "ตรวจสอบ", no: "3.6", pt: "upperlet converyer pressuer", cr: "ไม่แตกร้าวไม่ชำรุด", md: "ดูด้วยตา", mc: "หยุด (S)", cyc: "วัน", ng: "หยุดเครื่อง(ตามช่าง)" },
+      { id: "3.7t1", sec: 3, type: "ตรวจสอบ", no: "3.7", pt: "upperlet converyer handle", cr: "ไม่แตกร้าวไม่ชำรุด", md: "ดูด้วยตา", mc: "หยุด (S)", cyc: "วัน", ng: "หยุดเครื่อง(ตามช่าง)" },
+      { id: "3.8t1", sec: 3, type: "ตรวจสอบ", no: "3.8", pt: "inlet safety cover", cr: "ไม่แตกร้าวไม่ชำรุด", md: "ดูด้วยตา", mc: "หยุด (S)", cyc: "วัน", ng: "หยุดเครื่อง(ตามช่าง)" },
+      { id: "3.9t1", sec: 3, type: "ตรวจสอบ", no: "3.9", pt: "inlet converyer", cr: "roller โครงสร้างไม่แตกร้าวไม่ชำรุด", md: "ดูด้วยตา", mc: "หยุด (S)", cyc: "วัน", ng: "หยุดเครื่อง(ตามช่าง)" },
+      { id: "3.10t1", sec: 3, type: "ตรวจสอบ", no: "3.10", pt: "inlet side-panel", cr: "ไม่แตกร้าวไม่ชำรุด", md: "ดูด้วยตา", mc: "หยุด (S)", cyc: "วัน", ng: "หยุดเครื่อง(ตามช่าง)" },
+      { id: "3.11t1", sec: 3, type: "ตรวจสอบ", no: "3.11", pt: "outlet safety cover", cr: "ไม่แตกร้าวไม่ชำรุด", md: "ดูด้วยตา", mc: "หยุด (S)", cyc: "วัน", ng: "หยุดเครื่อง(ตามช่าง)" },
+      { id: "3.12t1", sec: 3, type: "ตรวจสอบ", no: "3.12", pt: "outlet converyer", cr: "roller โครงสร้างไม่แตกร้าวไม่ชำรุด", md: "ดูด้วยตา", mc: "หยุด (S)", cyc: "วัน", ng: "หยุดเครื่อง(ตามช่าง)" },
+      { id: "3.13t1", sec: 3, type: "ตรวจสอบ", no: "3.13", pt: "outlet side-panel", cr: "ไม่แตกร้าวไม่ชำรุด", md: "ดูด้วยตา", mc: "หยุด (S)", cyc: "วัน", ng: "หยุดเครื่อง(ตามช่าง)" },
+      { id: "3.14t1", sec: 3, type: "ตรวจสอบ", no: "3.14", pt: "inlet arm", cr: "ต้องไม่มีคราบน้ำมันและเสียงผิดปกติ", md: "ดูด้วยตา,ฟัง", mc: "เดิน (R)", cyc: "วัน", ng: "หยุดเครื่อง(ตามช่าง)" },
+      { id: "3.15t1", sec: 3, type: "ตรวจสอบ", no: "3.15", pt: "outlet arm", cr: "ต้องไม่มีคราบน้ำมันและเสียงผิดปกติ", md: "ดูด้วยตา,ฟัง", mc: "เดิน (R)", cyc: "วัน", ng: "หยุดเครื่อง(ตามช่าง)" },
+
+      // 4. เซฟตี้
+      { id: "4.1c", sec: 4, type: "ทำความสะอาด", no: "4.1", pt: "emergency", cr: "ต้องไม่สกปรก", md: "เช็ดด้วยผ้าชุบน้ำและน้ำยาทำความสะอาด/แอลกอฮอล์", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "4.2c", sec: 4, type: "ทำความสะอาด", no: "4.2", pt: "blade room safety sensor", cr: "ต้องไม่สกปรก", md: "เช็ดด้วยผ้าชุบน้ำและน้ำยาทำความสะอาด/แอลกอฮอล์", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "4.3c", sec: 4, type: "ทำความสะอาด", no: "4.3", pt: "inlet safe cover", cr: "ต้องไม่สกปรก", md: "เช็ดด้วยผ้าชุบน้ำและน้ำยาทำความสะอาด/แอลกอฮอล์", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "4.4c", sec: 4, type: "ทำความสะอาด", no: "4.4", pt: "inlet safe sensor", cr: "ต้องไม่สกปรก", md: "เช็ดด้วยผ้าชุบน้ำและน้ำยาทำความสะอาด/แอลกอฮอล์", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "4.5c", sec: 4, type: "ทำความสะอาด", no: "4.5", pt: "outlet cover", cr: "ต้องไม่สกปรก", md: "เช็ดด้วยผ้าชุบน้ำและน้ำยาทำความสะอาด/แอลกอฮอล์", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "4.6c", sec: 4, type: "ทำความสะอาด", no: "4.6", pt: "outlet sensor", cr: "ต้องไม่สกปรก", md: "เช็ดด้วยผ้าชุบน้ำและน้ำยาทำความสะอาด/แอลกอฮอล์", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "4.7c", sec: 4, type: "ทำความสะอาด", no: "4.7", pt: "grinding room safecy cover", cr: "ต้องไม่สกปรก", md: "เช็ดด้วยผ้าชุบน้ำและน้ำยาทำความสะอาด/แอลกอฮอล์", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "4.8c", sec: 4, type: "ทำความสะอาด", no: "4.8", pt: "grinding room sensor", cr: "ต้องไม่สกปรก", md: "เช็ดด้วยผ้าชุบน้ำและน้ำยาทำความสะอาด/แอลกอฮอล์", mc: "หยุด (S)", cyc: "วัน", ng: "ทำความสะอาดซ้ำ" },
+      { id: "4.1t1", sec: 4, type: "ตรวจสอบ", no: "4.1", pt: "emergency", cr: "กดปุ่มแล้วเครื่องหยุดทันที", md: "ดูด้วยตา สัมผัส", mc: "เดิน (R)", cyc: "วัน", ng: "หยุดเครื่อง (แจ้งช่าง)" },
+      { id: "4.1t2", sec: 4, type: "ตรวจสอบ", no: "4.1", pt: "emergency", cr: "ปุ่มหยุดฉุกเฉิน ไม่แตกหัก", md: "ดูด้วยตา สัมผัส", mc: "หยุด (S)", cyc: "วัน", ng: "หยุดเครื่อง (แจ้งช่าง)" },
+      { id: "4.2t1", sec: 4, type: "ตรวจสอบ", no: "4.2", pt: "blade room safety sensor", cr: "เปิดห้องใบมีดเครื่องจะต้องหยุด", md: "ดูด้วยตา สัมผัส", mc: "เดิน (R)", cyc: "วัน", ng: "หยุดเครื่อง (แจ้งช่าง)" },
+      { id: "4.2t2", sec: 4, type: "ตรวจสอบ", no: "4.2", pt: "blade room safety sensor", cr: "ไม่แตกหักไม่ชำรุด", md: "ดูด้วยตา สัมผัส", mc: "หยุด (S)", cyc: "วัน", ng: "หยุดเครื่อง (แจ้งช่าง)" },
+      { id: "4.3t1", sec: 4, type: "ตรวจสอบ", no: "4.3", pt: "inlet safe cover", cr: "ปิดสนิทไม่แตกหักไม่ชำรุด", md: "ดูด้วยตา สัมผัส", mc: "หยุด (S)", cyc: "วัน", ng: "หยุดเครื่อง (แจ้งช่าง)" },
+      { id: "4.4t1", sec: 4, type: "ตรวจสอบ", no: "4.4", pt: "inlet safe sensor", cr: "ตรวจจับ inlet safe cover หากไม่ปิดเครื่องจะหยุดทำงาน", md: "ดูด้วยตา สัมผัส", mc: "เดิน (R)", cyc: "วัน", ng: "หยุดเครื่อง (แจ้งช่าง)" },
+      { id: "4.4t2", sec: 4, type: "ตรวจสอบ", no: "4.4", pt: "inlet safe sensor", cr: "ไม่แตกหักไม่ชำรุด", md: "ดูด้วยตา สัมผัส", mc: "หยุด (S)", cyc: "วัน", ng: "หยุดเครื่อง (แจ้งช่าง)" },
+      { id: "4.5t1", sec: 4, type: "ตรวจสอบ", no: "4.5", pt: "outlet cover", cr: "ปิดสนิทไม่แตกหักไม่ชำรุด", md: "ดูด้วยตา สัมผัส", mc: "หยุด (S)", cyc: "วัน", ng: "หยุดเครื่อง (แจ้งช่าง)" },
+      { id: "4.6t1", sec: 4, type: "ตรวจสอบ", no: "4.6", pt: "outlet sensor", cr: "ตรวจจับ outlet cover หากไม่ปิดเครื่องจะหยุดทำงาน", md: "ดูด้วยตา สัมผัส", mc: "เดิน (R)", cyc: "วัน", ng: "หยุดเครื่อง (แจ้งช่าง)" },
+      { id: "4.6t2", sec: 4, type: "ตรวจสอบ", no: "4.6", pt: "outlet sensor", cr: "ไม่แตกหักไม่ชำรุด", md: "ดูด้วยตา สัมผัส", mc: "หยุด (S)", cyc: "วัน", ng: "หยุดเครื่อง (แจ้งช่าง)" },
+      { id: "4.7t1", sec: 4, type: "ตรวจสอบ", no: "4.7", pt: "grinding room safecy cover", cr: "ฝาปิดสนิท ไม่แตกหักไม่ชำรุด", md: "ดูด้วยตา สัมผัส", mc: "หยุด (S)", cyc: "วัน", ng: "หยุดเครื่อง (แจ้งช่าง)" },
+      { id: "4.8t1", sec: 4, type: "ตรวจสอบ", no: "4.8", pt: "grinding room sensor", cr: "ตรวจจับ grinding room safecy cover หากไม่ปิดเครื่องจะหยุด", md: "ดูด้วยตา สัมผัส", mc: "เดิน (R)", cyc: "วัน", ng: "หยุดเครื่อง (แจ้งช่าง)" },
+      { id: "4.8t2", sec: 4, type: "ตรวจสอบ", no: "4.8", pt: "grinding room sensor", cr: "ไม่แตกหักไม่ชำรุด", md: "ดูด้วยตา สัมผัส", mc: "หยุด (S)", cyc: "วัน", ng: "หยุดเครื่อง (แจ้งช่าง)" }
+    ];
+
+    let curSec = 1;
+    const ans = {};
+
+    function getSectionImageHtml(secName) {
+      const firstSrc = encodeURI(IMG_DIR + secName + IMG_EXTS[0]);
+      return (
+        '<div id="topImgBox" class="img-top">' +
+          '<img id="topSecImg" data-ext-idx="0" data-sec="' + encodeURIComponent(secName) + '" src="' + firstSrc + '" alt="' + secName + '" onclick="window.open(this.src,\'_blank\')" onload="handleImgLoad(this)" onerror="handleImgError(this)" />' +
+          '<div id="imgCap" class="img-cap">กำลังโหลดรูป: ' + secName + "</div>" +
+        "</div>"
+      );
+    }
+
+    function handleImgLoad(img) {
+      const cap = document.getElementById("imgCap");
+      const secName = decodeURIComponent(img.getAttribute("data-sec") || "");
+      img.style.display = "";
+      if (cap) cap.textContent = "รูปอ้างอิง: " + secName + " (กดที่รูปเพื่อขยาย)";
+    }
+
+    function handleImgError(img) {
+      let idx = Number(img.getAttribute("data-ext-idx") || "0") + 1;
+      const secName = decodeURIComponent(img.getAttribute("data-sec") || "");
+      if (idx < IMG_EXTS.length) {
+        img.setAttribute("data-ext-idx", String(idx));
+        img.src = encodeURI(IMG_DIR + secName + IMG_EXTS[idx]);
+        return;
+      }
+      const cap = document.getElementById("imgCap");
+      const extra = location.protocol === "file:"
+        ? " (แนะนำให้เปิดผ่าน Live Server หรือเว็บจริง)"
+        : "";
+      if (cap) cap.textContent = 'ยังไม่มีไฟล์รูปสำหรับ "' + secName + '" ใน ' + IMG_DIR + extra;
+      img.style.display = "none";
+    }
+
+    function pickSec(id) {
+      const s = SECTIONS.find(x => x.id === id);
+      if (!s.ready) return alert(s.name + " รอรูป/ข้อมูลครับ");
+      curSec = id;
+      document.getElementById("secTitle").textContent = s.name;
+      render();
+    }
+
+    function setSt(id, st) {
+      ans[id] = ans[id] || { st: null, note: "" };
+      ans[id].st = ans[id].st === st ? null : st;
+      if (ans[id].st === "OK") ans[id].note = "";
+      render();
+    }
+
+    function setNote(id, v) { ans[id] = ans[id] || { st: "NG", note: "" }; ans[id].note = v; }
+
+    function setSectionAll(checked) {
+      ITEMS.filter(x => x.sec === curSec).forEach(x => {
+        if (checked) ans[x.id] = { st: "OK", note: "" };
+        else if (ans[x.id] && ans[x.id].st === "OK") ans[x.id].st = null;
+      });
+      render();
+    }
+
+    function setGroupOk(type) {
+      ITEMS.filter(x => x.sec === curSec && x.type === type).forEach(x => ans[x.id] = { st: "OK", note: "" });
+      render();
+    }
+
+    function setAllItemsNormal() {
+      ITEMS.forEach(x => ans[x.id] = { st: "OK", note: "" });
+      render();
+    }
+
+    function clearAns() {
+      Object.keys(ans).forEach(k => delete ans[k]);
+      render();
+    }
+
+    function render() {
+      const curSecObj = SECTIONS.find(s => s.id === curSec);
+      document.getElementById("tabs").innerHTML = SECTIONS.map(s => {
+        const list = ITEMS.filter(x => x.sec === s.id);
+        const done = s.ready && list.length && list.every(x => ans[x.id] && ans[x.id].st);
+        const cls = "tab" + (s.id === curSec ? " active" : "") + (done ? " done" : "") + (!s.ready ? " locked" : "");
+        return '<button class="' + cls + '" onclick="pickSec(' + s.id + ')">' + s.name + (done ? " ✓" : "") + "</button>";
+      }).join("");
+
+      const secItems = ITEMS.filter(x => x.sec === curSec);
+      const topImgHtml = curSecObj ? getSectionImageHtml(curSecObj.name) : "";
+
+      document.getElementById("tables").innerHTML = topImgHtml + ["ทำความสะอาด", "ตรวจสอบ"].map(type => {
+        const rows = secItems.filter(x => x.type === type);
+        if (!rows.length) return "";
+        return '<div class="card"><div class="head"><strong>' + type + '</strong><button onclick="setGroupOk(\'' + type + '\')">ติ๊กปกติ "' + type + '"</button></div><div class="tbl-box"><table><thead><tr><th>No.</th><th>จุดตรวจ</th><th>เกณฑ์</th><th>วิธี</th><th class="c">M/C</th><th class="c">รอบ</th><th class="c">ผลตรวจ</th><th>หมายเหตุ (NG)</th></tr></thead><tbody>' +
+          rows.map(x => {
+            const a = ans[x.id] || {};
+            const isNg = a.st === "NG";
+            return '<tr class="' + (a.st === "OK" ? "ok-row" : isNg ? "ng-row" : "") + '"><td><b>' + x.no + '</b></td><td><b>' + x.pt + '</b></td><td>' + x.cr + '</td><td>' + x.md + '</td><td class="c">' + x.mc + '</td><td class="c">' + x.cyc + '</td><td class="c"><button class="b-ok ' + (a.st === "OK" ? "on" : "") + '" onclick="setSt(\'' + x.id + '\',\'OK\')">ปกติ</button> <button class="b-ng ' + (isNg ? "on" : "") + '" onclick="setSt(\'' + x.id + '\',\'NG\')">ผิดปกติ</button></td><td><input class="note" ' + (isNg ? "" : "disabled") + ' placeholder="' + (isNg ? x.ng : "-") + '" value="' + (a.note || "").replace(/"/g, "&quot;") + '" oninput="setNote(\'' + x.id + '\',this.value)" /></td></tr>';
+          }).join("") + "</tbody></table></div></div>";
+      }).join("");
+
+      document.getElementById("allSecBox").checked = secItems.length > 0 && secItems.every(x => ans[x.id] && ans[x.id].st === "OK");
+      const doneCnt = ITEMS.filter(x => ans[x.id] && ans[x.id].st).length;
+      document.getElementById("prog").textContent = "ตรวจแล้ว " + doneCnt + " / " + ITEMS.length;
+    }
+
+    function checkComplete() {
+      const miss = ITEMS.filter(x => !ans[x.id] || !ans[x.id].st).length;
+      if (miss) { alert("ตรวจยังไม่ครบ เหลืออีก " + miss + " ข้อ (เฉพาะหมวดที่เปิดใช้)"); return false; }
+      return true;
+    }
+
+    function buildPrint() {
+      const now = new Date().toLocaleString("th-TH", { timeZone: "Asia/Bangkok" });
+      const ok = ITEMS.filter(x => ans[x.id] && ans[x.id].st === "OK").length;
+      const ng = ITEMS.length - ok;
+      const secs = SECTIONS.filter(s => s.ready).map(s =>
+        "<h3>" + s.name + "</h3><table><thead><tr><th>No.</th><th>จุดตรวจ</th><th>เกณฑ์</th><th>วิธี</th><th>M/C</th><th>รอบ</th><th>ผล</th><th>หมายเหตุ/จัดการ</th></tr></thead><tbody>" +
+        ITEMS.filter(x => x.sec === s.id).map(x => {
+          const a = ans[x.id];
+          return "<tr><td>" + x.no + "</td><td>" + x.pt + "</td><td>" + x.cr + "</td><td>" + x.md + "</td><td>" + x.mc + "</td><td>" + x.cyc + "</td><td>" + (a.st === "OK" ? "ปกติ" : "ผิดปกติ") + "</td><td>" + (a.st === "NG" ? (a.note || "-") + " (" + x.ng + ")" : "-") + "</td></tr>";
+        }).join("") + "</tbody></table>"
+      ).join("");
+      document.getElementById("printArea").innerHTML = "<h2>ใบตรวจเช็กมาตรฐานการบำรุงรักษา (MT Standard)</h2><div><b>เครื่อง:</b> " + unit + " (" + model + ") | <b>กะ:</b> " + sh + " | <b>ผู้ตรวจ:</b> " + who + " | <b>เวลา:</b> " + now + " | <b>ปกติ/ผิดปกติ:</b> " + ok + "/" + ng + "</div>" + secs;
+    }
+
+    function printPdf() {
+      if (!checkComplete()) return;
+      buildPrint();
+      window.print();
+    }
+
+    async function sendReport() {
+      if (!checkComplete()) return;
+      const ngList = ITEMS.filter(x => ans[x.id].st === "NG");
+      const okCnt = ITEMS.length - ngList.length;
+      const now = new Date().toLocaleString("th-TH", { timeZone: "Asia/Bangkok" });
+      const btn = document.getElementById("subBtn");
+      btn.disabled = true; btn.textContent = "กำลังส่ง...";
+      try {
+        const fields = [
+          { name: "รอบการตรวจ", value: "```text\nเครื่อง : " + unit + " (" + model + ")\nกะ     : " + sh + "\nผู้ตรวจ: " + who + "\nผล     : ปกติ " + okCnt + "/" + ITEMS.length + " | ผิดปกติ " + ngList.length + "\n```" }
+        ];
+        if (ngList.length) {
+          fields.push({ name: "รายการผิดปกติ (" + ngList.length + ")", value: ngList.map((x, i) => (i + 1) + ". [" + x.no + "] " + x.pt + " — " + ((ans[x.id].note || "").trim() || "ไม่ระบุอาการ") + " (" + x.ng + ")").join("\n").slice(0, 1000) });
+        }
+        const res = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: "MT Standard",
+            embeds: [{ title: ngList.length ? "🚨 พบจุดผิดปกติ — " + unit : "✅ ตรวจเช็กปกติ — " + unit, color: ngList.length ? 0xdc2626 : 0x16a34a, fields, footer: { text: now } }]
+          })
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        buildPrint();
+        if (confirm("ส่ง Discord สำเร็จ! ต้องการเซฟ/พิมพ์ PDF ตารางเลยไหม?")) window.print();
+      } catch (e) {
+        alert("ส่ง Discord ไม่สำเร็จ: " + e.message);
+      } finally {
+        btn.disabled = false; btn.textContent = "บันทึก & แจ้งเตือน Discord";
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - MT Standard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Sarabun", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #f3f5f8;
+      padding: 20px;
+      color: #111827;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background-color: #ffffff;
+      border-radius: 22px;
+      padding: 44px 36px 36px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+    }
+
+    .login-header {
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1649d8;
+      background-color: #eff6ff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .login-header h1 {
+      font-size: 30px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .login-header p {
+      font-size: 15px;
+      color: #374151;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 8px;
+    }
+
+    .form-group input {
+      width: 100%;
+      height: 48px;
+      padding: 0 16px;
+      font-size: 14px;
+      color: #111827;
+      background-color: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-group input::placeholder {
+      color: #9ca3af;
+    }
+
+    .form-group input:focus {
+      background-color: #ffffff;
+      border-color: #1d4ed8;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .btn-login {
+      width: 100%;
+      height: 48px;
+      margin-top: 8px;
+      background-color: #1649d8;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .btn-login:hover {
+      background-color: #133ec0;
+    }
+
+    .btn-login:active {
+      transform: scale(0.99);
+    }
+
+    .login-footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .login-footer .contact-text {
+      color: #6b7280;
+      margin-bottom: 8px;
+    }
+
+    .login-footer a {
+      color: #1649d8;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .login-footer a:hover {
+      text-decoration: underline;
+    }
+
+    .error-msg {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background-color: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #dc2626;
+      font-size: 13px;
+      text-align: center;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="login-header">
+      <div class="badge">MT STANDARD • MAINTENANCE</div>
+      <h1>Login</h1>
+      <p>เข้าใช้งานระบบเช็คลิสออนไลน์</p>
+    </div>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input
+          type="email"
+          id="email"
+          placeholder="กรอก Email ของคุณ"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          placeholder="กรอก Password ของคุณ"
+          required
+        />
+      </div>
+
+      <button type="submit" class="btn-login">Login</button>
+      <div id="errorMsg" class="error-msg">Email หรือ Password ไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง</div>
+    </form>
+
+    <div class="login-footer">
+      <div class="contact-text">- ติดต่อฝ่ายไอที -</div>
+      <a href="index.html">กลับหน้าหลัก</a>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // [จุดเติมบัญชีใช้งานจริง / TODO USERS]
+    // ตอนใช้งานจริง สามารถเพิ่มอีเมลและรหัสผ่านของทีมงานต่อในรายการนี้ได้เลย
+    // =========================================================================
+    const ALLOWED_USERS = [
+      {
+        email: "admin@gmail.com",
+        password: "1234",
+        name: "Admin",
+        role: "Admin"
+      }
+      // <-- เติมบัญชีเพิ่มเติมตรงนี้ตอนใช้งานจริง
+    ];
+
+    const loginForm = document.getElementById("loginForm");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const errorMsg = document.getElementById("errorMsg");
+
+    loginForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const email = emailInput.value.trim().toLowerCase();
+      const password = passwordInput.value;
+
+      const matchedUser = ALLOWED_USERS.find(
+        (user) => user.email.toLowerCase() === email && user.password === password
+      );
+
+      if (!matchedUser) {
+        errorMsg.textContent = "Email หรือ Password ไม่ถูกต้อง เข้าใช้งานไม่ได้";
+        errorMsg.style.display = "block";
+        passwordInput.value = "";
+        passwordInput.focus();
+        return;
+      }
+
+      errorMsg.style.display = "none";
+
+      localStorage.setItem(
+        "mt_user",
+        JSON.stringify({
+          email: matchedUser.email,
+          name: matchedUser.name,
+          role: matchedUser.role,
+          loginAt: new Date().toISOString()
+        })
+      );
+
+      // ล็อกอินสำเร็จ พาไปหน้าเลือกกะการทำงานทันที
+      window.location.href = "shift.html";
+    });
+  </script>
+</body>
+</html>
